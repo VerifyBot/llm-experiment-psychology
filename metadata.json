@@ -1,0 +1,5 @@
+{
+  "name": "AI Trade-Off Experiment Platform",
+  "description": "A React-based academic experiment platform for studying human-AI interaction trade-offs, featuring simulated AI latency, quality variations, and comprehensive state tracking.",
+  "requestFramePermissions": []
+}
