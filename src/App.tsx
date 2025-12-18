@@ -44,11 +44,11 @@ const App: React.FC = () => {
 
     // Condition A: Start tracking when entering TASK
     if (newPhase === 'TASK') {
-        startTracking();
-    } 
+      startTracking();
+    }
     // Condition B: Stop tracking when leaving TASK
     else if (user.phase === 'TASK' && newPhase !== 'TASK') {
-        stopTracking();
+      stopTracking();
     }
 
     // Create actual DB entry only on first significant action

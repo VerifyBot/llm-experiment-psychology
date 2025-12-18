@@ -107,7 +107,7 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
   };
 
   const handleInputClick = () => {
-    alert("This input is pre-filled for the experiment. Please use the generate/refresh button.");
+    // alert("This input is pre-filled for the experiment. Please use the generate/refresh button.");
   };
 
   const confirmUsage = () => {
