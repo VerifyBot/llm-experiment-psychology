@@ -253,7 +253,7 @@ export const SurveyView: React.FC<SurveyViewProps> = ({ sections, title, onCompl
 
           {/* Current Section Only */}
           <div key={currentSection.section_id} className="border-b border-slate-100 last:border-0 pb-12 last:pb-0">
-            <h3 className="text-xl font-bold text-slate-800 mb-2">{currentSection.topic}</h3>
+            {/* Section topic hidden from participants as requested */}
             {currentSection.instructions && (
               <p className="text-sm text-slate-500 italic mb-6">{currentSection.instructions}</p>
             )}

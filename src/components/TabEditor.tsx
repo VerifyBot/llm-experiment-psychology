@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
+import { UserState } from '../types';
 
 interface TabEditorProps {
   content: string;
   onChange: (text: string) => void;
   onSubmit: () => void;
+  onRevealAI?: () => void; // Optional callback to reveal AI tab
+  userState?: UserState; // Optional for compatibility/testing
 }
 
-export const TabEditor: React.FC<TabEditorProps> = ({ content, onChange, onSubmit }) => {
+export const TabEditor: React.FC<TabEditorProps> = ({ content, onChange, onSubmit, onRevealAI, userState }) => {
   const [showConfirm, setShowConfirm] = useState(false);
-  
+
   const wordCount = content.trim().split(/\s+/).filter(w => w.length > 0).length;
-  const MIN_WORDS = 30; // Implicit requirement for valid summary
+  const MIN_WORDS = 20; // Requirement: at least 20 words
 
   const handleInitialSubmit = () => {
     setShowConfirm(true);
@@ -21,17 +24,24 @@ export const TabEditor: React.FC<TabEditorProps> = ({ content, onChange, onSubmi
     onSubmit();
   };
 
+  // Determine button text based on familiarity
+  const getButtonText = () => {
+    if (userState?.aiFamiliarity === 'familiar') {
+      return "Generate AI Summary with ChatGPT";
+    } else {
+      return "Generate AI Summary with New AI Chatbot";
+    }
+  };
+
   return (
     <div className="h-full flex flex-col bg-white rounded-b-xl shadow-sm border border-slate-200 overflow-hidden relative">
       <div className="bg-slate-50 border-b border-slate-200 p-4 flex justify-between items-center">
         <h3 className="font-semibold text-slate-800 flex items-center">
           <span className="text-xl mr-2">📝</span> My Editor
         </h3>
-        <span className="text-sm font-medium text-slate-500">
-          Words: <span className={wordCount < MIN_WORDS ? 'text-amber-600' : 'text-emerald-600'}>{wordCount}</span>
-        </span>
+        {/* Word count display removed as requested */}
       </div>
-      
+
       <div className="flex-1 p-6 bg-slate-50/50">
         <textarea
           className="w-full h-full p-6 text-lg text-slate-800 bg-white border border-slate-300 rounded-xl shadow-inner focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none leading-relaxed"
@@ -42,13 +52,27 @@ export const TabEditor: React.FC<TabEditorProps> = ({ content, onChange, onSubmi
         />
       </div>
 
-      <div className="bg-white border-t border-slate-200 p-4 flex justify-end">
+      <div className="bg-white border-t border-slate-200 p-4 flex justify-between items-center">
+        {/* Generate AI Summary button - shown only when AI tab hasn't been revealed yet */}
+        {onRevealAI ? (
+          <button
+            onClick={onRevealAI}
+            className="px-6 py-3 rounded-lg font-bold shadow-sm transition-all bg-blue-600 text-white hover:bg-blue-700 active:scale-95 flex items-center gap-2"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            {getButtonText()}
+          </button>
+        ) : (
+          <div></div>
+        )}
         <button
           onClick={handleInitialSubmit}
           disabled={wordCount < MIN_WORDS}
           className={`px-8 py-3 rounded-lg font-bold shadow-sm transition-colors
-            ${wordCount < MIN_WORDS 
-              ? 'bg-slate-200 text-slate-400 cursor-not-allowed' 
+            ${wordCount < MIN_WORDS
+              ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
               : 'bg-green-600 text-white hover:bg-green-700 active:scale-95'
             }
           `}
@@ -72,7 +96,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({ content, onChange, onSubmi
                 Are you sure you are ready to submit your summary? This action cannot be undone.
               </p>
             </div>
-            
+
             <div className="flex space-x-3">
               <button
                 onClick={() => setShowConfirm(false)}

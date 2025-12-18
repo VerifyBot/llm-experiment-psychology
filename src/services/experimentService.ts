@@ -9,7 +9,14 @@ const EVENTS_COLLECTION = 'events';
 
 export const initializeParticipant = async (
   manualCondition?: ConditionGroup,
-  manualFamiliarity?: AIFamiliarity
+  manualFamiliarity?: AIFamiliarity,
+  prolificData?: {
+    prolificPID?: string;
+    studyID?: string;
+    sessionID?: string;
+    experimentMode?: string;
+    personaType?: string;
+  }
 ): Promise<UserState> => {
   // 1. Authenticate anonymously
   const userCred = await signInAnonymously(auth);
@@ -38,7 +45,15 @@ export const initializeParticipant = async (
       article: { count: 0, totalTime: 0 },
       ai: { count: 0, totalTime: 0 },
       editor: { count: 0, totalTime: 0 }
-    }
+    },
+    // Add Prolific data if provided
+    ...(prolificData && {
+      prolificPID: prolificData.prolificPID,
+      studyID: prolificData.studyID,
+      sessionID: prolificData.sessionID,
+      experimentMode: prolificData.experimentMode,
+      personaType: prolificData.personaType,
+    })
   };
 
   return newUser;
@@ -56,11 +71,16 @@ export const startSessionInDb = async (userState: UserState) => {
     });
     console.log("Session started in DB:", userState.uid);
 
-    // Log initial event
+    // Log initial event with Prolific data
     await logExperimentEvent(userState.uid, 'Session_Started', {
       condition: userState.conditionGroup,
       familiarity: userState.aiFamiliarity,
-      articleId: userState.articleId
+      articleId: userState.articleId,
+      ...(userState.prolificPID && { prolificPID: userState.prolificPID }),
+      ...(userState.studyID && { studyID: userState.studyID }),
+      ...(userState.sessionID && { sessionID: userState.sessionID }),
+      ...(userState.experimentMode && { experimentMode: userState.experimentMode }),
+      ...(userState.personaType && { personaType: userState.personaType }),
     });
   } catch (e) {
     console.error("Error starting session:", e);

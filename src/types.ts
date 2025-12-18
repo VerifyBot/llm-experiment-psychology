@@ -1,6 +1,6 @@
 export type ConditionGroup = 'no_ai' | 'automated_ai' | 'tradeoff_ai';
 export type AIFamiliarity = 'familiar' | 'unfamiliar';
-export type ExperimentPhase = 'WELCOME' | 'PRE_SURVEY' | 'INSTRUCTIONS' | 'TASK' | 'POST_SURVEY' | 'COMPLETE';
+export type ExperimentPhase = 'WELCOME' | 'PRE_SURVEY' | 'INSTRUCTIONS' | 'TASK' | 'POST_SURVEY' | 'SLIDER_ADJUSTMENT' | 'COMPLETE';
 
 export interface SurveyOption {
   value: number | string;
@@ -32,22 +32,55 @@ export interface TabStats {
   editor: { count: number; totalTime: number };
 }
 
+// User state in the experiment
 export interface UserState {
-  uid: string; // The specific document ID in Firestore
-  conditionGroup: ConditionGroup;
-  aiFamiliarity: AIFamiliarity;
+  uid: string;
+  conditionGroup: ConditionGroup; // 'no_ai', 'automated_ai', 'tradeoff_ai'
+  aiFamiliarity: AIFamiliarity;   // 'familiar', 'unfamiliar'
+
+  // Experiment State
   articleId: string;
-  articleContent?: string; // Store full article content for analysis
+  articleContent: string;
   phase: ExperimentPhase;
   startTime: number;
   completedAt?: number;
+
+  // Tracking Data
+  tabStats: {
+    article: { count: number, totalTime: number };
+    ai: { count: number, totalTime: number };
+    editor: { count: number, totalTime: number };
+  };
+
+  // Phase Durations
+  phaseDurations: Record<string, number>;
+
+  // Survey Results
   preSurveyData?: Record<string, any>;
   postSurveyData?: Record<string, any>;
-  tabStats?: TabStats;
+
+  // AI Configuration (Tradeoff Group)
+  aiConfig?: Record<string, number>;
+
+  // Slider Adjustment Data
+  sliderAdjustmentData?: {
+    changed: boolean;
+    original_sliders?: Record<string, number>;
+    final_sliders?: Record<string, number>;
+  };
+
+  // Task Results
   taskData?: {
     finalText: string;
     wordCount: number;
   };
+
+  // Prolific Params
+  prolificPID?: string;
+  studyID?: string;
+  sessionID?: string;
+  experimentMode?: string;
+  personaType?: string;
 }
 
 export interface ArticleData {

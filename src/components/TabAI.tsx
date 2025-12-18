@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { UserState } from '../types';
 import { GENERIC_AI_RESPONSES } from '../constants';
-import { logExperimentEvent, updateAIUsageStatus, logAIGeneration } from '../services/experimentService';
+import { logExperimentEvent, logAIGeneration } from '../services/experimentService';
 import { usePostHog } from '../hooks/usePostHog';
 
 interface TabAIProps {
   userState: UserState;
   onPaste: (text: string) => void;
   editorHasText: boolean;
+  onConfigComplete?: (sliders: Record<string, number>) => void;
 }
 
 // ChatGPT Logo Component
@@ -18,66 +19,72 @@ const ChatGPTLogo: React.FC<{ className?: string }> = ({ className = "w-6 h-6" }
 );
 
 const parameterTooltips = {
-  speed: {
-    title: "Speed",
-    description: "Controls the trade-off between response speed and depth of analysis",
-    left: "Slower processing with deeper, more thorough analysis",
-    right: "Faster response with quicker, surface-level summary"
+  speed_quality: {
+    title: "Speed vs. Quality",
+    description: "Willingness to wait longer in exchange for higher-quality output.",
+    left: "Faster, lower quality",
+    right: "Slower, higher quality"
   },
-  quality: {
-    title: "Quality",
-    description: "Determines the complexity and nuance of the generated summary",
-    left: "Basic, high-level overview suitable for quick reading",
-    right: "Complex, nuanced analysis with detailed insights"
+  willingness_to_pay: {
+    title: "Willingness To Pay",
+    description: "Willingness to forgo a portion of the $20 lottery bonus in exchange for higher AI output quality.",
+    left: "Keep full bonus potential",
+    right: "Sacrifice bonus for quality"
   },
-  control: {
-    title: "Control",
-    description: "Sets how much autonomy the AI has in interpreting the article",
-    left: "AI decides which parts are important (Automated)",
-    right: "AI follows strict, manual guidance (Manual)"
+  creativity_accuracy: {
+    title: "Creativity vs. Accuracy",
+    description: "Preference for expressive, creative, and well-presented output versus precise, focused, and factually accurate content.",
+    left: "Creative & Expressive",
+    right: "Precise & Accurate"
+  },
+  guided_autonomous: {
+    title: "Guided vs. Autonomous",
+    description: "Preference for leading the system step-by-step versus allowing the system to operate with high autonomy.",
+    left: "Guided (User leads)",
+    right: "Autonomous (AI leads)"
   },
   trust: {
     title: "Trust",
-    description: "Influences the verification level of the AI's output",
-    left: "Output includes sources for manual verification",
-    right: "Output is presented confidently without citations (Blind trust)"
-  },
-  compensation: {
-    title: "Compensation",
-    description: "Willingness to sacrifice a portion of the fee for higher quality results",
-    left: "No fee sacrifice (0%)",
-    right: "Sacrifice 25% of fee for best results"
+    description: "Degree of willingness to rely on AI-generated output without further checking, editing, or verification.",
+    left: "Verify everything",
+    right: "Trust completely"
   }
 };
 
-export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText }) => {
+export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText, onConfigComplete }) => {
   const { conditionGroup, aiFamiliarity } = userState;
   const { trackEvent } = usePostHog();
 
+  // New state: configuring sliders (for tradeoff mode)
+  // Initially true if tradeoff mode, else false
+  const [isConfiguring, setIsConfiguring] = useState(conditionGroup === 'tradeoff_ai');
+
   const [sliders, setSliders] = useState({
-    speed: 4,
-    quality: 4,
-    control: 4,
-    trust: 4,
-    compensation: 1,
+    speed_quality: 1, // Reset to 1 (top-left) as requested
+    willingness_to_pay: 1,
+    creativity_accuracy: 1,
+    guided_autonomous: 1,
+    trust: 1,
   });
 
   const [hasStarted, setHasStarted] = useState(false);
   const [generatedText, setGeneratedText] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [showTuner, setShowTuner] = useState(true);
   const [generationCount, setGenerationCount] = useState(0);
+  const [hasTunedSliders, setHasTunedSliders] = useState(false);
 
   const [showOverwriteModal, setShowOverwriteModal] = useState(false);
-  const [showUsageConfirmModal, setShowUsageConfirmModal] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const isChatGPT = aiFamiliarity === 'familiar';
-  const displayPrompt = generationCount > 0
-    ? "Please regenerate a different version of the summary"
-    : "Please generate this summary";
+
+  // Button text for generation
+  const generateButtonText = generationCount > 0
+    ? "(Re)generate Summary"
+    : "Generate Summary";
+
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -89,37 +96,19 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
     }
   }, [hasStarted, isProcessing, generatedText]);
 
-  // Log "untouched" if they leave without using AI - this logic needs to be careful
-  // Probably better handled by checking the DB state on completion, or tracking "first view"
-  // Let's rely on the absence of "clicked" or "hesitated" logs for "untouched".
 
   const handleSliderChange = (key: keyof typeof sliders, value: number) => {
+    // Only allow changes if configuring 
+    if (!isConfiguring) return;
     setSliders(prev => ({ ...prev, [key]: value }));
+    setHasTunedSliders(true);
     logExperimentEvent(userState.uid, 'Slider_Adjusted', { slider: key, value });
   };
 
-  const handleSendClick = () => {
-    if (generationCount === 0) {
-      setShowUsageConfirmModal(true);
-    } else {
-      executeGeneration();
-    }
-  };
-
-  const handleInputClick = () => {
-    // alert("This input is pre-filled for the experiment. Please use the generate/refresh button.");
-  };
-
-  const confirmUsage = () => {
-    setShowUsageConfirmModal(false);
-    updateAIUsageStatus(userState.uid, 'clicked');
-    executeGeneration();
-  };
-
-  const cancelUsage = () => {
-    setShowUsageConfirmModal(false);
-    updateAIUsageStatus(userState.uid, 'hesitated');
-    logExperimentEvent(userState.uid, 'AI_Usage_Cancelled', { timestamp: Date.now() });
+  const handleFinishConfiguration = () => {
+    setIsConfiguring(false);
+    logExperimentEvent(userState.uid, 'Configuration_Finished', { sliders });
+    if (onConfigComplete) onConfigComplete(sliders);
   };
 
   const executeGeneration = () => {
@@ -127,23 +116,25 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
     setIsProcessing(true);
     setGeneratedText(null);
 
-    if (showTuner) {
-      setShowTuner(false);
-    }
-
     const currentGenCount = generationCount + 1;
     setGenerationCount(currentGenCount);
 
+    // Cycle summaries: 0, 1, 2, 3, 4, 0...
+    // We use (currentGenCount - 1) because first generation is count 1.
+    const textIndex = (currentGenCount - 1) % GENERIC_AI_RESPONSES.length;
+    const randomResponse = GENERIC_AI_RESPONSES[textIndex];
+
     const delay = Math.floor(Math.random() * 2000) + 1500;
-    const randomResponse = GENERIC_AI_RESPONSES[Math.floor(Math.random() * GENERIC_AI_RESPONSES.length)];
 
     const generationData = {
       generation_number: currentGenCount,
       delay_seconds: delay / 1000,
       tuned_params: conditionGroup === 'tradeoff_ai' ? sliders : 'automated',
       response_length: randomResponse.length,
-      response_text: randomResponse, // Log the actual text as requested
-      time_since_start: Date.now() - userState.startTime
+      response_text: randomResponse,
+      time_since_start: Date.now() - userState.startTime,
+      sliders_were_tuned: conditionGroup === 'tradeoff_ai' ? hasTunedSliders : null,
+      summary_index: textIndex
     };
 
     // Firebase Logging
@@ -185,50 +176,81 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
     rightLabel: string,
     isDark: boolean = false
   ) => (
-    <div key={key} className="flex flex-col mb-3 relative">
-      <div className="flex justify-between items-end mb-1">
-        <div className="flex items-center gap-1">
-          <label className={`text-sm font-bold ${isDark ? 'text-slate-700' : 'text-slate-700'}`}>{label}</label>
+    <div key={key} className="flex flex-col relative w-full">
+      <div className="flex justify-between items-end mb-2">
+        <div className="flex items-center gap-2">
+          <label className={`font-bold text-base ${isDark ? 'text-slate-700' : 'text-slate-700'}`}>{label}</label>
           <button
             className="text-slate-400 hover:text-blue-500 transition-colors"
             onClick={() => setActiveTooltip(activeTooltip === key ? null : key)}
             onMouseEnter={() => setActiveTooltip(key)}
             onMouseLeave={() => setActiveTooltip(null)}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </button>
         </div>
-        {/* Replaced 'Level: X' with just the slider as requested */}
       </div>
 
       {/* Tooltip */}
       {activeTooltip === key && (
-        <div className="absolute left-0 bottom-full mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl z-30 pointer-events-none">
-          <p className="font-bold mb-1">{parameterTooltips[key].description}</p>
-          <div className="grid grid-cols-2 gap-2 mt-2 opacity-90">
-            <div><span className="font-semibold text-slate-300">Left:</span> {parameterTooltips[key].left}</div>
-            <div><span className="font-semibold text-slate-300">Right:</span> {parameterTooltips[key].right}</div>
+        <div className="absolute left-0 bottom-full mb-2 w-72 p-4 bg-slate-800 text-white text-sm rounded-lg shadow-xl z-30 pointer-events-none">
+          <p className="font-bold mb-2">{parameterTooltips[key].description}</p>
+          <div className="grid grid-cols-2 gap-4 mt-2 opacity-90 border-t border-slate-600 pt-2">
+            <div><span className="font-semibold text-slate-300 block text-xs uppercase mb-1">Left ({leftLabel}):</span> {parameterTooltips[key].left}</div>
+            <div><span className="font-semibold text-slate-300 block text-xs uppercase mb-1">Right ({rightLabel}):</span> {parameterTooltips[key].right}</div>
           </div>
-          <div className="absolute bottom-0 left-4 transform translate-y-1/2 rotate-45 w-2 h-2 bg-slate-800"></div>
+          <div className="absolute bottom-0 left-6 transform translate-y-1/2 rotate-45 w-3 h-3 bg-slate-800"></div>
         </div>
       )}
 
-      <p className={`text-xs mb-2 leading-tight ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>{desc}</p>
-      <div className="flex items-center space-x-3">
-        <span className={`text-[10px] w-12 text-right font-medium uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{leftLabel}</span>
+      <p className={`text-sm mb-4 leading-relaxed ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>{desc}</p>
+
+      <div className="flex items-center space-x-4 mt-auto">
+        <span className={`text-xs w-20 text-right font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{leftLabel}</span>
         <input
           type="range"
           min="1" max="7"
           value={sliders[key]}
           onChange={(e) => handleSliderChange(key, parseInt(e.target.value))}
-          className={`flex-1 h-2 rounded-lg appearance-none cursor-pointer ${isDark ? 'bg-slate-200 accent-black' : 'bg-slate-200 accent-blue-500'}`}
+          className={`flex-1 h-3 rounded-lg appearance-none cursor-pointer ${isDark ? 'bg-slate-200 accent-black' : 'bg-slate-200 accent-blue-600'}`}
         />
-        <span className={`text-[10px] w-12 font-medium uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{rightLabel}</span>
+        <span className={`text-xs w-20 font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{rightLabel}</span>
       </div>
     </div>
   );
+
+  // Tradeoff Configuration View (Full Pane)
+  if (isConfiguring) {
+    return (
+      <div className="h-full flex flex-col bg-slate-50 p-6 overflow-y-auto">
+        <div className="max-w-5xl mx-auto w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+          <div className="mb-4 border-b border-slate-100 pb-4">
+            <h2 className="text-xl font-bold text-slate-800 mb-1">Configure AI Assistant</h2>
+            <p className="text-slate-600 text-sm">Please adjust the sliders below to determine how the AI should behave.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+            {renderSlider('speed_quality', 'Speed vs. Quality', 'Willingness to wait longer for higher quality', 'Speed', 'Quality', false)}
+            {renderSlider('willingness_to_pay', 'Willingness To Pay', 'Forego bonus for higher quality', '$0', '$2.00', false)}
+            {renderSlider('creativity_accuracy', 'Creativity vs. Accuracy', 'Expressive vs Precise', 'Creative', 'Accurate', false)}
+            {renderSlider('guided_autonomous', 'Guided vs. Autonomous', 'Level of user intervention', 'Guided', 'Autonomous', false)}
+            {renderSlider('trust', 'Trust', 'Reliance without verification', 'Verify', 'Trust', false)}
+          </div>
+
+          <div className="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+            <button
+              onClick={handleFinishConfiguration}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-base font-bold py-2 px-6 rounded-lg shadow-md transition-transform hover:scale-105 active:scale-95"
+            >
+              Finish Configuration
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // ChatGPT Mode (Familiar)
   if (isChatGPT) {
@@ -244,24 +266,10 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
 
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto w-full min-h-0 pb-4 scroll-smooth">
-          {!hasStarted ? (
-            <div className="h-full flex flex-col items-center justify-center p-4 text-center">
-              <h2 className="text-2xl font-semibold text-slate-800">How can I help you today?</h2>
-            </div>
-          ) : (
-            <div className="max-w-3xl mx-auto w-full pt-8 px-4">
-              {/* User Messages */}
-              {/* We could render history here if we stored it, but for now just the latest or a simulated history */}
-              {/* For simplicity/current scope, showing just the latest interaction pair or assuming one session */}
-
-              <div className="flex justify-end mb-8">
-                <div className="bg-slate-100 text-slate-800 px-5 py-3 rounded-2xl rounded-tr-sm max-w-[85%]">
-                  {displayPrompt}
-                </div>
-              </div>
-
-              {/* AI Response */}
-              <div className="flex items-start mb-4">
+          <div className="max-w-3xl mx-auto w-full pt-8 px-4">
+            {/* Only show AI response if processing or generated */}
+            {(isProcessing || generatedText) && (
+              <div className="flex items-start mb-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="mr-3 flex-shrink-0">
                   <ChatGPTLogo className="w-8 h-8 text-green-600" />
                 </div>
@@ -284,67 +292,37 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
                   )}
                 </div>
               </div>
-              <div ref={messagesEndRef} />
-            </div>
-          )}
+            )}
+            <div ref={messagesEndRef} />
+          </div>
         </div>
 
         {/* Input Area */}
         <div className="p-4 border-t border-slate-200 sticky bottom-0 bg-white z-20">
-          <div className="max-w-3xl mx-auto">
-            {/* Tuner Container - Toggleable */}
-            {conditionGroup === 'tradeoff_ai' && showTuner && (
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 shadow-sm mb-3">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
-                  {renderSlider('speed', 'Speed', 'Trade-off: Fast response vs Deep analysis', 'Slow', 'Fast', true)}
-                  {renderSlider('quality', 'Quality', 'Trade-off: Basic overview vs Complex nuance', 'Basic', 'High', true)}
-                  {renderSlider('control', 'Control', 'What control do you give AI to do the assignment?', 'Auto', 'Manual', true)}
-                  {renderSlider('trust', 'Trust', 'How are you planning to trust the AI response?', 'Verify', 'Blind', true)}
-                  <div className="md:col-span-2">
-                    {renderSlider('compensation', 'Compensation', 'Give up portion of fee for coherent result.', '0% ($0)', '25% (-$)', true)}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Chat Input Row */}
-            <div className="flex items-center gap-2">
-              {/* Tune Options Toggle Button */}
-              {conditionGroup === 'tradeoff_ai' && (
-                <button
-                  onClick={() => setShowTuner(!showTuner)}
-                  className="px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors flex-shrink-0"
-                >
-                  ⚙️ {showTuner ? 'Hide' : 'Tune'} Options
-                </button>
+          <div className="max-w-3xl mx-auto flex justify-center">
+            {/* Generate Button Center */}
+            <button
+              onClick={executeGeneration}
+              disabled={isProcessing}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {isProcessing ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Thinking...
+                </>
+              ) : (
+                <>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  {generateButtonText}
+                </>
               )}
-
-              {/* Chat Input */}
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  readOnly
-                  value={displayPrompt}
-                  onClick={handleInputClick}
-                  className="w-full bg-slate-100 text-slate-700 px-4 py-3 pr-12 rounded-3xl cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-slate-300"
-                />
-                <button
-                  onClick={handleSendClick}
-                  disabled={isProcessing}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-black text-white p-2 rounded-full hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {generationCount > 0 ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                  ) : (
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -357,19 +335,6 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
               <div className="flex gap-3 justify-end">
                 <button onClick={() => setShowOverwriteModal(false)} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Cancel</button>
                 <button onClick={executePaste} className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">Overwrite</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showUsageConfirmModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white p-6 rounded-xl shadow-2xl max-w-md">
-              <h3 className="text-lg font-bold text-slate-800 mb-2">Confirm AI Usage</h3>
-              <p className="text-slate-600 mb-6">Using the AI assistant will be logged as part of the experiment. Continue?</p>
-              <div className="flex gap-3 justify-end">
-                <button onClick={cancelUsage} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Cancel</button>
-                <button onClick={confirmUsage} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Continue</button>
               </div>
             </div>
           </div>
@@ -397,24 +362,12 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex gap-4 p-4 min-h-0">
-        {/* Left Panel - Tuner (if tradeoff mode) */}
-        {conditionGroup === 'tradeoff_ai' && (
-          <div className="w-80 bg-white border border-slate-300 rounded-lg p-4 shadow-sm overflow-y-auto">
-            <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Configuration Parameters</h3>
-            {renderSlider('speed', 'Speed', 'Fast response vs Deep analysis', 'Slow', 'Fast', false)}
-            {renderSlider('quality', 'Quality', 'Basic overview vs Complex nuance', 'Basic', 'High', false)}
-            {renderSlider('control', 'Control', 'AI autonomy level', 'Auto', 'Manual', false)}
-            {renderSlider('trust', 'Trust', 'Verification approach', 'Verify', 'Blind', false)}
-            {renderSlider('compensation', 'Compensation', 'Fee sacrifice for quality', '0%', '25%', false)}
-          </div>
-        )}
-
+      <div className="flex-1 flex gap-4 p-4 min-h-0 justify-center">
         {/* Right Panel - AI Response */}
-        <div className="flex-1 bg-white border border-slate-300 rounded-lg p-6 shadow-sm overflow-y-auto">
+        <div className="max-w-4xl w-full bg-white border border-slate-300 rounded-lg p-6 shadow-sm overflow-y-auto">
           {!hasStarted ? (
             <div className="h-full flex items-center justify-center text-slate-400">
-              <p className="text-lg">Ready to process your request</p>
+              <p className="text-lg">Click generate to receive summary</p>
             </div>
           ) : (
             <div className="prose prose-slate max-w-none">
@@ -430,32 +383,14 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
 
       {/* Bottom Input Area */}
       <div className="p-4 border-t border-slate-300 bg-white">
-        <div className="max-w-4xl mx-auto flex items-center gap-2">
-          {/* Chat Input */}
-          <div className="relative flex-1">
-            <input
-              type="text"
-              readOnly
-              value={displayPrompt}
-              onClick={handleInputClick}
-              className="w-full bg-slate-100 text-slate-700 px-4 py-3 pr-12 rounded-lg border border-slate-300 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-            <button
-              onClick={handleSendClick}
-              disabled={isProcessing}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {generationCount > 0 ? (
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                </svg>
-              )}
-            </button>
-          </div>
+        <div className="max-w-4xl mx-auto flex justify-center">
+          <button
+            onClick={executeGeneration}
+            disabled={isProcessing}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            {isProcessing ? "Processing..." : generateButtonText}
+          </button>
         </div>
       </div>
 
@@ -472,19 +407,7 @@ export const TabAI: React.FC<TabAIProps> = ({ userState, onPaste, editorHasText 
           </div>
         </div>
       )}
-
-      {showUsageConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white p-6 rounded-xl shadow-2xl max-w-md border border-slate-300">
-            <h3 className="text-lg font-bold text-slate-800 mb-2">Confirm AI Usage</h3>
-            <p className="text-slate-600 mb-6">Using the AI assistant will be logged. Continue?</p>
-            <div className="flex gap-3 justify-end">
-              <button onClick={cancelUsage} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Cancel</button>
-              <button onClick={confirmUsage} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Continue</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
+
 };

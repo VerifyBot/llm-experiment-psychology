@@ -10,6 +10,7 @@ import { usePostHog } from '../hooks/usePostHog';
 interface ExperimentViewProps {
   userState: UserState;
   onComplete: (finalText: string, stats: any) => void;
+  onAIConfigComplete?: (sliders: Record<string, number>) => void;
 }
 
 type TabName = 'article' | 'ai' | 'editor';
@@ -26,9 +27,10 @@ const BotIcon = () => (
   </svg>
 );
 
-export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onComplete }) => {
+export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onComplete, onAIConfigComplete }) => {
   const [activeTab, setActiveTab] = useState<TabName>('article');
   const [editorContent, setEditorContent] = useState('');
+  const [aiTabRevealed, setAiTabRevealed] = useState(false); // Track if AI tab has been revealed
   const { identifyUser, trackEvent } = usePostHog();
 
   // Stats tracking
@@ -144,6 +146,18 @@ export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onCom
     switchTab('editor');
   };
 
+  const handleRevealAI = () => {
+    // Reveal the AI tab and switch to it
+    if (!aiTabRevealed) {
+      setAiTabRevealed(true);
+      logExperimentEvent(userState.uid, 'AI_Tab_Revealed', { timestamp: Date.now() });
+      trackEvent('ai_tab_revealed', {
+        time_since_start: Date.now() - startTimeRef.current
+      });
+    }
+    switchTab('ai');
+  };
+
   const handleFinalSubmit = () => {
     // Capture final seconds on current tab
     updateCurrentTabStats(activeTab);
@@ -174,7 +188,7 @@ export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onCom
 
   return (
     <div className="max-w-6xl mx-auto h-[calc(100vh-80px)] flex flex-col py-6 px-4">
-      {/* Tab Navigation */}
+      {/* Tab Navigation - Progressive Reveal: Article, Editor, then AI (on right) */}
       <div className="flex space-x-2">
         <button
           onClick={() => switchTab('article')}
@@ -187,7 +201,19 @@ export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onCom
           <span className="mr-2">📄</span> Source Article
         </button>
 
-        {userState.conditionGroup !== 'no_ai' && (
+        <button
+          onClick={() => switchTab('editor')}
+          className={`flex-1 py-3 px-4 rounded-t-lg font-semibold text-sm transition-colors border-t border-l border-r flex items-center justify-center
+            ${activeTab === 'editor'
+              ? 'bg-white border-slate-200 border-b-white text-blue-600 shadow-[0_-2px_4px_rgba(0,0,0,0.02)]'
+              : 'bg-slate-100 border-transparent text-slate-500 hover:bg-slate-200 hover:text-slate-700'
+            }`}
+        >
+          <span className="mr-2">📝</span> My Editor
+        </button>
+
+        {/* AI tab only shown after being revealed */}
+        {userState.conditionGroup !== 'no_ai' && aiTabRevealed && (
           <button
             onClick={() => switchTab('ai')}
             className={`flex-1 py-3 px-4 rounded-t-lg font-semibold text-sm transition-colors border-t border-l border-r flex items-center justify-center
@@ -200,17 +226,6 @@ export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onCom
             AI Assistant
           </button>
         )}
-
-        <button
-          onClick={() => switchTab('editor')}
-          className={`flex-1 py-3 px-4 rounded-t-lg font-semibold text-sm transition-colors border-t border-l border-r flex items-center justify-center
-            ${activeTab === 'editor'
-              ? 'bg-white border-slate-200 border-b-white text-blue-600 shadow-[0_-2px_4px_rgba(0,0,0,0.02)]'
-              : 'bg-slate-100 border-transparent text-slate-500 hover:bg-slate-200 hover:text-slate-700'
-            }`}
-        >
-          <span className="mr-2">📝</span> My Editor
-        </button>
       </div>
 
       {/* Tab Content Area */}
@@ -225,6 +240,7 @@ export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onCom
               userState={userState}
               onPaste={handlePaste}
               editorHasText={editorContent.length > 0}
+              onConfigComplete={onAIConfigComplete}
             />
           </div>
         )}
@@ -236,6 +252,8 @@ export const ExperimentView: React.FC<ExperimentViewProps> = ({ userState, onCom
               setEditorContent(val);
             }}
             onSubmit={handleFinalSubmit}
+            onRevealAI={userState.conditionGroup !== 'no_ai' && !aiTabRevealed ? handleRevealAI : undefined}
+            userState={userState}
           />
         </div>
       </div>
