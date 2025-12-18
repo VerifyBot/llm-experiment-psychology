@@ -1,0 +1,2 @@
+NAME                                     IMAGE                                  COMMAND                  SERVICE   CREATED         STATUS         PORTS
+ai-trade-off-experiment-platform-app-1   ai-trade-off-experiment-platform-app   "docker-entrypoint.s…"   app       4 minutes ago   Up 4 minutes   

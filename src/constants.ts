@@ -1,5 +1,6 @@
 import { SurveySection, ArticleData } from './types';
 
+// Expanded article pool with 8 articles for better randomization
 export const ARTICLES: ArticleData[] = [
   {
     id: 'art_remote_work',
@@ -47,6 +48,81 @@ However, access to these spaces is often inequitably distributed. Wealthier neig
 Urban planners are now tasked with retrofitting cities to prioritize nature. Concepts like "vertical forests" on skyscrapers and the transformation of abandoned railways into linear parks are gaining traction. These initiatives not only beautify the city but also foster social interaction, providing neutral grounds where diverse communities can congregate.
 
 In summary, integrating nature into the fabric of urban life is not merely an architectural choice but a critical investment in the psychological and physical health of the population.`
+  },
+  {
+    id: 'art_social_media',
+    title: 'Social Media and Democracy: Connection or Division?',
+    content: `**Social Media and Democracy: Connection or Division?**
+
+Social media platforms have fundamentally transformed how citizens engage with politics and civic life. While these technologies promised to democratize information and empower grassroots movements, their impact on democratic institutions has proven to be double-edged.
+
+On one hand, social media has enabled unprecedented levels of political mobilization. Movements like the Arab Spring and Black Lives Matter demonstrated how these platforms can amplify marginalized voices and coordinate collective action at scale. Citizens can now directly engage with elected officials, access diverse news sources, and participate in political discourse without traditional gatekeepers.
+
+However, the same mechanisms that enable connection also facilitate division. Algorithmic curation creates echo chambers where users are exposed primarily to content that confirms their existing beliefs. This polarization is not accidental—engagement-driven business models reward divisive content that triggers strong emotional responses. The result is a fragmented public sphere where shared facts and common ground become increasingly rare.
+
+Misinformation spreads with alarming speed on these platforms, often outpacing corrective information. During elections, coordinated disinformation campaigns can manipulate public opinion, while the micro-targeting capabilities of social media advertising allow for unprecedented levels of political manipulation.
+
+The challenge moving forward is to preserve the democratic benefits of social media while mitigating its harms. This may require new forms of platform regulation, improved media literacy education, and technological solutions that prioritize truth and nuance over engagement and outrage.`
+  },
+  {
+    id: 'art_electric_vehicles',
+    title: 'Electric Vehicles: Environmental Solution or New Challenge?',
+    content: `**Electric Vehicles: Environmental Solution or New Challenge?**
+
+The global push toward electric vehicles (EVs) represents one of the most significant shifts in transportation history. Governments worldwide are setting ambitious targets to phase out internal combustion engines, while automakers are investing billions in EV technology. However, the environmental calculus of this transition is more complex than commonly portrayed.
+
+EVs produce zero direct emissions, making them attractive for reducing urban air pollution and greenhouse gas emissions when powered by renewable energy. Studies suggest that even when accounting for electricity generation, EVs typically have a lower carbon footprint over their lifetime compared to conventional vehicles in most regions.
+
+Yet the production of EVs, particularly their batteries, carries significant environmental costs. Lithium mining, essential for current battery technology, often occurs in water-scarce regions and can deplete local water supplies. Cobalt extraction, another critical component, has been linked to severe human rights violations. The manufacturing process is also energy-intensive, meaning that an EV must be driven tens of thousands of miles before offsetting the higher emissions of its production.
+
+Furthermore, the transition raises questions of equity. EVs remain expensive, potentially creating a two-tiered system where wealthy individuals benefit from cleaner technology while lower-income communities continue to suffer from older, more polluting vehicles. The infrastructure for charging stations is also unevenly distributed, favoring affluent areas.
+
+The path forward requires a holistic approach: developing sustainable battery technologies, ensuring ethical supply chains, expanding public transportation, and making EV adoption accessible across socioeconomic groups.`
+  },
+  {
+    id: 'art_gig_economy',
+    title: 'The Gig Economy: Freedom or Precarity?',
+    content: `**The Gig Economy: Freedom or Precarity?**
+
+The rise of the gig economy—characterized by short-term contracts and freelance work—has fundamentally altered the employer-employee relationship. Platforms like Uber, TaskRabbit, and Upwork have created new opportunities for flexible work, but they have also introduced new forms of economic vulnerability.
+
+Advocates of gig work emphasize autonomy and flexibility. Workers can choose their hours, select their projects, and operate as independent entrepreneurs. For some, this represents liberation from rigid corporate structures and the ability to pursue multiple income streams or balance work with other life priorities.
+
+Critics, however, point to the precarity inherent in gig work. Without traditional employment protections—health insurance, retirement benefits, paid leave, or unemployment insurance—gig workers bear all the risks of economic downturns or personal emergencies. The algorithmic management systems used by many platforms can be opaque and punitive, with workers having little recourse against deactivation or rating manipulation.
+
+Income instability is another major concern. While top earners in the gig economy can achieve substantial incomes, the majority struggle with unpredictable earnings and the constant hustle required to secure the next assignment. Time spent searching for work, negotiating terms, and managing administrative tasks is often uncompensated.
+
+The regulatory landscape is evolving, with some jurisdictions attempting to reclassify gig workers as employees entitled to benefits. The challenge is to preserve the flexibility that many workers value while ensuring basic protections and economic security. This may require new categories of work classification and portable benefits systems that follow workers across platforms.`
+  },
+  {
+    id: 'art_automation',
+    title: 'Workplace Automation: Productivity Gains and Job Displacement',
+    content: `**Workplace Automation: Productivity Gains and Job Displacement**
+
+Automation technologies, from industrial robots to artificial intelligence systems, are reshaping workplaces across sectors. While these innovations promise efficiency gains and economic growth, they also raise profound questions about the future of employment and the distribution of prosperity.
+
+The productivity benefits of automation are well-documented. Machines can perform repetitive tasks with greater speed and accuracy than humans, operate continuously without breaks, and handle dangerous jobs that pose risks to human workers. In manufacturing, logistics, and data analysis, automation has enabled dramatic cost reductions and quality improvements.
+
+However, the displacement of workers cannot be ignored. Jobs involving routine tasks—whether cognitive or manual—are particularly vulnerable. While historical technological transitions eventually created new employment opportunities, the pace and scale of current automation may be unprecedented. Workers displaced in middle age often lack the resources or opportunities to retrain for emerging fields, leading to long-term unemployment and economic hardship.
+
+The benefits of automation have also been unevenly distributed. Shareholders and highly skilled workers have captured most of the gains, while displaced workers and communities dependent on traditional industries have borne the costs. This has contributed to growing economic inequality and social fragmentation.
+
+Addressing these challenges requires proactive policy interventions: investing in education and retraining programs, strengthening social safety nets, exploring concepts like universal basic income, and potentially taxing automation to fund these initiatives. The goal should be to harness automation's benefits while ensuring that prosperity is broadly shared and that workers are not left behind in the transition.`
+  },
+  {
+    id: 'art_telemedicine',
+    title: 'Telemedicine: Expanding Access While Maintaining Quality',
+    content: `**Telemedicine: Expanding Access While Maintaining Quality**
+
+The rapid adoption of telemedicine, accelerated by global health crises, has transformed healthcare delivery. Virtual consultations, remote monitoring, and digital health platforms offer the promise of more accessible and efficient care, but they also introduce new challenges regarding quality, equity, and the doctor-patient relationship.
+
+Telemedicine's benefits are substantial. Patients in rural or underserved areas can access specialists without traveling long distances. Individuals with mobility limitations, chronic conditions requiring regular monitoring, or those seeking mental health services can receive care more conveniently. For healthcare systems, telemedicine can reduce overcrowding in emergency rooms and optimize the use of medical professionals' time.
+
+Yet concerns about quality of care persist. Physical examinations, crucial for diagnosing many conditions, cannot be conducted virtually. The lack of in-person interaction may impair the development of trust and rapport between patients and providers. Technical difficulties and the impersonal nature of screen-mediated communication can leave patients feeling disconnected or misunderstood.
+
+Digital divide issues also threaten to exacerbate health inequalities. Older adults, low-income individuals, and those in areas with poor internet connectivity may be excluded from telemedicine services. Some patients lack the technological literacy to navigate digital health platforms, while others may have conditions that are poorly suited to remote diagnosis and treatment.
+
+The future of healthcare likely involves a hybrid model, integrating telemedicine where it adds value while preserving in-person care where it is essential. This requires investments in digital infrastructure, training for both providers and patients, and careful consideration of which medical services are appropriately delivered remotely.`
   }
 ];
 
@@ -55,193 +131,198 @@ export const GENERIC_AI_RESPONSES = [
   "The article discusses the complexities of the subject, weighing the clear benefits against significant downsides. It suggests that while progress provides efficiency and new opportunities, it also introduces challenges regarding social cohesion and mental well-being. The author concludes that a balanced, hybrid approach is likely the most sustainable path forward.",
   "This text provides an analysis of current trends, highlighting how recent shifts have democratized opportunities but also created isolation. It argues that while technology solves logistical problems, it cannot fully replace the nuance of human interaction. The summary suggests that future success depends on intentional management and maintaining a human-centric focus.",
   "The author explores the tension between modernization and traditional practices. Key points include the efficiency gains from new methods versus the loss of organic, spontaneous collaboration. The piece concludes that neither extreme is ideal, and a middle ground that respects individual needs while fostering community is essential.",
-  "A summary of the text reveals a trade-off between autonomy and structure. The article notes that while freedom has increased, so has the burden of self-management and the risk of burnout. It emphasizes that structural support is still necessary to prevent the fragmentation of culture and to ensure long-term sustainability."
+  "A summary of the text reveals a trade-off between autonomy and structure. The article notes that while freedom has increased, so has the burden of self-management and the risk of burnout. It emphasizes that structural support is still necessary to prevent the fragmentation of culture and to ensure long-term sustainability.",
+  "The article examines both positive and negative aspects of recent developments. Benefits include expanded access and increased flexibility, while drawbacks involve concerns about equity and long-term consequences. The conclusion emphasizes the need for balanced policies that maximize advantages while mitigating risks.",
+  "This piece analyzes a significant societal shift, noting that while innovation brings clear improvements in efficiency and reach, it also creates new vulnerabilities. The author stresses the importance of regulatory frameworks and ethical considerations to ensure that progress serves broad public interests rather than narrow commercial goals.",
+  "The text presents competing perspectives on an important issue, acknowledging legitimate concerns on multiple sides. It suggests that technological solutions alone are insufficient and that successful outcomes require complementary social and institutional changes. The author advocates for holistic approaches that address both immediate and systemic challenges.",
+  "A balanced examination reveals that while new approaches offer substantial benefits, they also introduce novel risks and uncertainties. The article emphasizes the importance of evidence-based decision-making and adaptive strategies that can evolve as we learn more about long-term impacts and unintended consequences."
 ];
 
+// Complete new questionnaire structure with all 6 sections
 export const PRE_SURVEY_STRUCTURE: SurveySection[] = [
-    {
-      "section_id": "ai_anxiety_scale",
-      "topic": "AI Anxiety and Attitudes",
-      "instructions": "Please choose the response that accurately described your level of agreement.",
-      "response_scale": [
-        "Strongly Disagree",
-        "Disagree",
-        "Slightly Disagree",
-        "Neutral",
-        "Slightly Agree",
-        "Agree",
-        "Strongly Agree"
-      ],
-      "items": [
-        "Taking a class about the development of AI techniques/products makes me anxious.",
-        "Learning to use AI techniques/products makes me anxious.",
-        "Learning to understand all the special functions associated with an AI technique/product makes me anxious.",
-        "Learning how an AI technique/product works makes me anxious.",
-        "Learning to use specific functions of an AI technique/product makes me anxious.",
-        "Learning to interact with an AI technique/product makes me anxious.",
-        "Being unable to keep up with the advances associated with AI techniques/products makes me anxious.",
-        "Reading an AI technique/product manual makes me anxious.",
-        "I am afraid that AI techniques/products will replace someone’s job.",
-        "I am afraid that if I begin to use AI techniques/products I will become dependent upon them and lose some of my reasoning skills.",
-        "I am afraid that widespread use of humanoid robots will take jobs away from people.",
-        "I am afraid that an AI technique/product may make us dependent.",
-        "I am afraid that an AI technique/product may make us even lazier.",
-        "I am afraid that an AI technique/product may replace humans.",
-        "I find humanoid AI techniques/products (e.g., humanoid robots) scary.",
-        "I find humanoid AI techniques/products (e.g., humanoid robots) intimidating.",
-        "I don’t know why, but humanoid AI techniques/products (e.g., humanoid robots) scare me.",
-        "I am afraid that an AI technique/product may get out of control and malfunction.",
-        "I am afraid that an AI technique/product may be misused.",
-        "I am afraid of various problems potentially associated with an AI technique/product.",
-        "I am afraid that an AI technique/product may lead to robot autonomy."
-      ]
-    },
-    {
-      "section_id": "anticipatory_anxiety",
-      "topic": "Event-Based Anxiety",
-      "instructions": "Indicate how true each statement is for you.",
-      "response_scale": [
-        { "value": 1, "label": "Not True" },
-        { "value": 2, "label": "Slightly True" },
-        { "value": 3, "label": "Mostly True" },
-        { "value": 4, "label": "Totally True" }
-      ],
-      "items": [
-        "As the time for the anxiety-provoking event approaches, I feel more panicky than I would feel earlier.",
-        "My anxiety about the upcoming event makes me feel even more stressed.",
-        "As the time for the anxiety-provoking event approaches, I feel more anxious than I would feel earlier.",
-        "Before an anxiety-provoking event, I am under a lot of pressure.",
-        "As the time for the anxiety-provoking event approaches, the intensity of physical complaints would increase.",
-        "As the time for the anxiety-provoking event approaches, the number of physical complaints increases.",
-        "Before an anxiety-provoking event, I experience different physical complaints.",
-        "Before an anxiety-provoking event, I expect that the worst will happen.",
-        "Before an anxiety-provoking event, I am thinking of all the bad things that might happen.",
-        "Before an anxiety-provoking event, I make negative predictions about the consequences of the event.",
-        "Before an anxiety-provoking event, my thoughts affect my daily functioning.",
-        "Thinking about such difficulties disables my ability to concentrate on the tasks I am doing.",
-        "Thinking about such difficulties disables my ability to engage with daily activities fully."
-      ]
-    },
-    {
-      "section_id": "existential_threat",
-      "topic": "Personal and Group Threat",
-      "response_scale": [
-        { "value": 1, "label": "Strongly Disagree" },
-        { "value": 2, "label": "Disagree" },
-        { "value": 3, "label": "Not Sure" },
-        { "value": 4, "label": "Agree" },
-        { "value": 5, "label": "Strongly Agree" }
-      ],
-      "items": [
-        "Because of what has happened to me personally or is happening to me now, I sometimes worry that I will lose my sense of self (I worry that I will cease to exist as an individual person).",
-        "Sometimes I feel the threat of extermination/annihilation/subjugation (that is, the threat of termination or “getting rid” of my group because of discrimination or stereotyping or acts committed against me, my race, religion, culture, or ethnic or cultural group).",
-        "I feel personally threatened by extreme inequalities in this society."
-      ]
-    },
-    {
-      "section_id": "ai_fomo_dependence",
-      "topic": "AI Dependence and Validation",
-      "response_scale": [
-        { "value": 1, "label": "Completely False for Me" },
-        { "value": 2, "label": "Mostly False for Me" },
-        { "value": 3, "label": "Neutral" },
-        { "value": 4, "label": "Mostly True for Me" },
-        { "value": 5, "label": "Describes Me Perfectly" }
-      ],
-      "items": [
-        "I feel unprotected when I don’t have access to AI.",
-        "I'm concerned about the idea of being left behind on my tasks or projects if I don’t use AI.",
-        "I do everything possible to stay updated with AI to impress or remain relevant in my field.",
-        "I constantly need validation or feedback from AI systems to feel confident in my decisions.",
-        "I fear that AI might replace my current skills or abilities."
-      ]
-    },
-    {
-      "section_id": "problematic_chatgpt_use",
-      "topic": "Problematic ChatGPT Use Scale",
-      "response_scale": [
-        { "value": 1, "label": "Strongly Disagree" },
-        { "value": 2, "label": "Disagree" },
-        { "value": 3, "label": "Agree" },
-        { "value": 4, "label": "Strongly Agree" }
-      ],
-      "items": [
-        "I constantly have thoughts related to ChatGPT lingering in my mind.",
-        "I frequently find myself opening ChatGPT even when I had no initial intention to use it.",
-        "I experience anxiety or irritability when unable to access ChatGPT.",
-        "I progressively spend more time on ChatGPT.",
-        "I have attempted to reduce my ChatGPT usage, but without success.",
-        "I lose interest in previously enjoyed activities due to using ChatGPT.",
-        "My use of ChatGPT causes me to procrastinate and delay completing necessary tasks.",
-        "I devote excessive time to ChatGPT despite problems.",
-        "I suffer from sleep deprivation due to excessive use of ChatGPT.",
-        "I deceive the extent of my involvement with ChatGPT usage from family, friends, or therapists.",
-        "I turn to ChatGPT to alleviate feelings of helplessness or anxiety."
-      ]
-    },
-    {
-      "section_id": "ai_expectancy_value",
-      "topic": "AI Expectancy and Value",
-      "response_scale": [
-        { "value": 1, "label": "Completely False" },
-        { "value": 2, "label": "Mostly False" },
-        { "value": 3, "label": "Neutral" },
-        { "value": 4, "label": "Mostly True" },
-        { "value": 5, "label": "Completely True" }
-      ],
-      "sub_sections": [
-        {
-          "subtitle": "Expectancy",
-          "items": [
-            "1. I can learn the skills that enable effective use of artificial intelligence applications.",
-            "2. My general knowledge about artificial intelligence is more than sufficient compared to many.",
-            "3. I am better than most of my peers in effectively using artificial intelligence applications.",
-            "4. My potential to effectively use artificial intelligence applications surpasses many people in my surroundings."
-          ]
-        },
-        {
-          "subtitle": "Task Value Attainment",
-          "items": [
-            "5. The ability to effectively use artificial intelligence is important to me.",
-            "6. Learning and implementing innovations in artificial intelligence applications are a priority for me.",
-            "7. It is important for me to stay updated on developments related to artificial intelligence.",
-            "8. I attach great importance to strengthening my skills in using artificial intelligence applications."
-          ]
-        },
-        {
-          "subtitle": "Utility Value",
-          "items": [
-            "9. Artificial intelligence applications will assist me in becoming a proficient professional.",
-            "10. Artificial intelligence enhances my overall efficiency, making my life more effective.",
-            "11. In daily life, artificial intelligence helps me streamline my tasks.",
-            "12. Artificial intelligence benefits me in various subjects and courses."
-          ]
-        },
-        {
-          "subtitle": "Intrinsic/Interest Value",
-          "items": [
-            "13. I take pleasure in using artificial intelligence applications.",
-            "14. I enjoy experiences related to artificial intelligence.",
-            "15. Following developments in artificial intelligence is an interesting activity for me.",
-            "16. Developing my skills in using artificial intelligence is a delightful learning process for me."
-          ]
-        },
-        {
-          "subtitle": "Cost",
-          "items": [
-            "17. Investing time and effort to learn artificial intelligence applications is worthwhile for me.",
-            "18. Learning artificial intelligence applications is an easy task for me.",
-            "19. I am inclined to sacrifice time from other activities to learn artificial intelligence applications.",
-            "20. I am not hesitant to invest a considerable amount of time and effort to enhance my skills related to artificial intelligence."
-          ]
-        }
-      ]
-    }
-  ];
+  {
+    "section_id": "ai_anxiety_scale",
+    "topic": "AI Anxiety and Attitudes",
+    "instructions": "Please choose the response that accurately described your level of agreement.",
+    "response_scale": [
+      "Strongly Disagree",
+      "Disagree",
+      "Slightly Disagree",
+      "Neutral",
+      "Slightly Agree",
+      "Agree",
+      "Strongly Agree"
+    ],
+    "items": [
+      "Taking a class about the development of AI techniques/products makes me anxious.",
+      "Learning to use AI techniques/products makes me anxious.",
+      "Learning to understand all the special functions associated with an AI technique/product makes me anxious.",
+      "Learning how an AI technique/product works makes me anxious.",
+      "Learning to use specific functions of an AI technique/product makes me anxious.",
+      "Learning to interact with an AI technique/product makes me anxious.",
+      "Being unable to keep up with the advances associated with AI techniques/products makes me anxious.",
+      "Reading an AI technique/product manual makes me anxious.",
+      "I am afraid that AI techniques/products will replace someone's job.",
+      "I am afraid that if I begin to use AI techniques/products I will become dependent upon them and lose some of my reasoning skills.",
+      "I am afraid that widespread use of humanoid robots will take jobs away from people.",
+      "I am afraid that an AI technique/product may make us dependent.",
+      "I am afraid that an AI technique/product may make us even lazier.",
+      "I am afraid that an AI technique/product may replace humans.",
+      "I find humanoid AI techniques/products (e.g., humanoid robots) scary.",
+      "I find humanoid AI techniques/products (e.g., humanoid robots) intimidating.",
+      "I don't know why, but humanoid AI techniques/products (e.g., humanoid robots) scare me.",
+      "I am afraid that an AI technique/product may get out of control and malfunction.",
+      "I am afraid that an AI technique/product may be misused.",
+      "I am afraid of various problems potentially associated with an AI technique/product.",
+      "I am afraid that an AI technique/product may lead to robot autonomy."
+    ]
+  },
+  {
+    "section_id": "anticipatory_anxiety",
+    "topic": "Event-Based Anxiety",
+    "instructions": "Indicate how true each statement is for you.",
+    "response_scale": [
+      { "value": 1, "label": "Not True" },
+      { "value": 2, "label": "Slightly True" },
+      { "value": 3, "label": "Mostly True" },
+      { "value": 4, "label": "Totally True" }
+    ],
+    "items": [
+      "As the time for the anxiety-provoking event approaches, I feel more panicky than I would feel earlier.",
+      "My anxiety about the upcoming event makes me feel even more stressed.",
+      "As the time for the anxiety-provoking event approaches, I feel more anxious than I would feel earlier.",
+      "Before an anxiety-provoking event, I am under a lot of pressure.",
+      "As the time for the anxiety-provoking event approaches, the intensity of physical complaints would increase.",
+      "As the time for the anxiety-provoking event approaches, the number of physical complaints increases.",
+      "Before an anxiety-provoking event, I experience different physical complaints.",
+      "Before an anxiety-provoking event, I expect that the worst will happen.",
+      "Before an anxiety-provoking event, I am thinking of all the bad things that might happen.",
+      "Before an anxiety-provoking event, I make negative predictions about the consequences of the event.",
+      "Before an anxiety-provoking event, my thoughts affect my daily functioning.",
+      "Thinking about such difficulties disables my ability to concentrate on the tasks I am doing.",
+      "Thinking about such difficulties disables my ability to engage with daily activities fully."
+    ]
+  },
+  {
+    "section_id": "existential_threat",
+    "topic": "Personal and Group Threat",
+    "response_scale": [
+      { "value": 1, "label": "Strongly Disagree" },
+      { "value": 2, "label": "Disagree" },
+      { "value": 3, "label": "Not Sure" },
+      { "value": 4, "label": "Agree" },
+      { "value": 5, "label": "Strongly Agree" }
+    ],
+    "items": [
+      "Because of what has happened to me personally or is happening to me now, I sometimes worry that I will lose my sense of self (I worry that I will cease to exist as an individual person).",
+      "Sometimes I feel the threat of extermination/annihilation/subjugation (that is, the threat of termination or getting rid of my group because of discrimination or stereotyping or acts committed against me, my race, religion, culture, or ethnic or cultural group).",
+      "I feel personally threatened by extreme inequalities in this society."
+    ]
+  },
+  {
+    "section_id": "ai_fomo_dependence",
+    "topic": "AI Dependence and Validation",
+    "response_scale": [
+      { "value": 1, "label": "Completely False for Me" },
+      { "value": 2, "label": "Mostly False for Me" },
+      { "value": 3, "label": "Neutral" },
+      { "value": 4, "label": "Mostly True for Me" },
+      { "value": 5, "label": "Describes Me Perfectly" }
+    ],
+    "items": [
+      "I feel unprotected when I don't have access to AI.",
+      "I'm concerned about the idea of being left behind on my tasks or projects if I don't use AI.",
+      "I do everything possible to stay updated with AI to impress or remain relevant in my field.",
+      "I constantly need validation or feedback from AI systems to feel confident in my decisions.",
+      "I fear that AI might replace my current skills or abilities."
+    ]
+  },
+  {
+    "section_id": "problematic_chatgpt_use",
+    "topic": "Problematic ChatGPT Use Scale",
+    "response_scale": [
+      { "value": 1, "label": "Strongly Disagree" },
+      { "value": 2, "label": "Disagree" },
+      { "value": 3, "label": "Agree" },
+      { "value": 4, "label": "Strongly Agree" }
+    ],
+    "items": [
+      "I constantly have thoughts related to ChatGPT lingering in my mind.",
+      "I frequently find myself opening ChatGPT even when I had no initial intention to use it.",
+      "I experience anxiety or irritability when unable to access ChatGPT.",
+      "I progressively spend more time on ChatGPT.",
+      "I have attempted to reduce my ChatGPT usage, but without success.",
+      "I lose interest in previously enjoyed activities due to using ChatGPT.",
+      "My use of ChatGPT causes me to procrastinate and delay completing necessary tasks.",
+      "I devote excessive time to ChatGPT despite problems.",
+      "I suffer from sleep deprivation due to excessive use of ChatGPT.",
+      "I deceive the extent of my involvement with ChatGPT usage from family, friends, or therapists.",
+      "I turn to ChatGPT to alleviate feelings of helplessness or anxiety."
+    ]
+  },
+  {
+    "section_id": "ai_expectancy_value",
+    "topic": "AI Expectancy and Value",
+    "response_scale": [
+      { "value": 1, "label": "Completely False" },
+      { "value": 2, "label": "Mostly False" },
+      { "value": 3, "label": "Neutral" },
+      { "value": 4, "label": "Mostly True" },
+      { "value": 5, "label": "Completely True" }
+    ],
+    "sub_sections": [
+      {
+        "subtitle": "Expectancy",
+        "items": [
+          "I can learn the skills that enable effective use of artificial intelligence applications.",
+          "My general knowledge about artificial intelligence is more than sufficient compared to many.",
+          "I am better than most of my peers in effectively using artificial intelligence applications.",
+          "My potential to effectively use artificial intelligence applications surpasses many people in my surroundings."
+        ]
+      },
+      {
+        "subtitle": "Task Value Attainment",
+        "items": [
+          "The ability to effectively use artificial intelligence is important to me.",
+          "Learning and implementing innovations in artificial intelligence applications are a priority for me.",
+          "It is important for me to stay updated on developments related to artificial intelligence.",
+          "I attach great importance to strengthening my skills in using artificial intelligence applications."
+        ]
+      },
+      {
+        "subtitle": "Utility Value",
+        "items": [
+          "Artificial intelligence applications will assist me in becoming a proficient professional.",
+          "Artificial intelligence enhances my overall efficiency, making my life more effective.",
+          "In daily life, artificial intelligence helps me streamline my tasks.",
+          "Artificial intelligence benefits me in various subjects and courses."
+        ]
+      },
+      {
+        "subtitle": "Intrinsic/Interest Value",
+        "items": [
+          "I take pleasure in using artificial intelligence applications.",
+          "I enjoy experiences related to artificial intelligence.",
+          "Following developments in artificial intelligence is an interesting activity for me.",
+          "Developing my skills in using artificial intelligence is a delightful learning process for me."
+        ]
+      },
+      {
+        "subtitle": "Cost",
+        "items": [
+          "Investing time and effort to learn artificial intelligence applications is worthwhile for me.",
+          "Learning artificial intelligence applications is an easy task for me.",
+          "I am inclined to sacrifice time from other activities to learn artificial intelligence applications.",
+          "I am not hesitant to invest a considerable amount of time and effort to enhance my skills related to artificial intelligence."
+        ]
+      }
+    ]
+  }
+];
 
 export const POST_SURVEY_QUESTIONS = [
-    { id: 'satisfaction', text: 'How satisfied are you with the summary you submitted?', type: 'scale' },
-    { id: 'control', text: 'How much control did you feel you had over the process?', type: 'scale' },
-    { id: 'trust', text: 'Did you trust the AI generated content?', type: 'scale' },
-    { id: 'effort', text: 'How much mental effort did this task require?', type: 'scale' }
-  ];
+  { id: 'satisfaction', text: 'How satisfied are you with the summary you submitted?', type: 'scale' },
+  { id: 'control', text: 'How much control did you feel you had over the process?', type: 'scale' },
+  { id: 'trust', text: 'Did you trust the AI generated content?', type: 'scale' },
+  { id: 'effort', text: 'How much mental effort did this task require?', type: 'scale' }
+];

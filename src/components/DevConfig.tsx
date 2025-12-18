@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { ConditionGroup, AIFamiliarity } from '../types';
 
 interface DevConfigProps {
-  onStart: (condition: ConditionGroup, familiarity: AIFamiliarity) => void;
+  onStart: (condition: ConditionGroup, familiarity: AIFamiliarity, testMode: boolean) => void;
 }
 
 export const DevConfig: React.FC<DevConfigProps> = ({ onStart }) => {
   const [condition, setCondition] = useState<ConditionGroup>('tradeoff_ai');
   const [familiarity, setFamiliarity] = useState<AIFamiliarity>('familiar');
+  const [testMode, setTestMode] = useState(true); // Default to true for easier testing
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4">
@@ -53,7 +54,7 @@ export const DevConfig: React.FC<DevConfigProps> = ({ onStart }) => {
                 />
                 <span className="font-bold text-slate-800">ChatGPT Style</span>
               </label>
-              
+
               <label className={`flex-1 p-3 border rounded-lg cursor-pointer text-center ${familiarity === 'unfamiliar' ? 'border-indigo-500 bg-indigo-50' : 'hover:bg-slate-50'}`}>
                 <input
                   type="radio"
@@ -68,8 +69,23 @@ export const DevConfig: React.FC<DevConfigProps> = ({ onStart }) => {
             </div>
           </div>
 
+          <div className="pt-4 border-t border-slate-200">
+            <label className="flex items-center p-4 bg-amber-50 border border-amber-200 rounded-lg cursor-pointer hover:bg-amber-100">
+              <input
+                type="checkbox"
+                checked={testMode}
+                onChange={(e) => setTestMode(e.target.checked)}
+                className="h-5 w-5 text-amber-600 rounded"
+              />
+              <div className="ml-3">
+                <span className="font-bold text-amber-900">🧪 Test Mode</span>
+                <p className="text-xs text-amber-700 mt-1">Enable auto-fill for questionnaires</p>
+              </div>
+            </label>
+          </div>
+
           <button
-            onClick={() => onStart(condition, familiarity)}
+            onClick={() => onStart(condition, familiarity, testMode)}
             className="w-full bg-slate-900 text-white font-bold py-4 rounded-lg hover:bg-slate-800 transition-all active:scale-95 mt-4"
           >
             Launch Experiment

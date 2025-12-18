@@ -37,6 +37,7 @@ export interface UserState {
   conditionGroup: ConditionGroup;
   aiFamiliarity: AIFamiliarity;
   articleId: string;
+  articleContent?: string; // Store full article content for analysis
   phase: ExperimentPhase;
   startTime: number;
   completedAt?: number;

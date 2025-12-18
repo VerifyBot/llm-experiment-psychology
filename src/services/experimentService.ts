@@ -31,60 +31,129 @@ export const initializeParticipant = async (
     conditionGroup: selectedCondition,
     aiFamiliarity: selectedFamiliarity,
     articleId: randomArticle.id,
+    articleContent: randomArticle.content, // Store full content for analysis
     phase: 'WELCOME',
     startTime: Date.now(),
     tabStats: {
-        article: { count: 0, totalTime: 0 },
-        ai: { count: 0, totalTime: 0 },
-        editor: { count: 0, totalTime: 0 }
+      article: { count: 0, totalTime: 0 },
+      ai: { count: 0, totalTime: 0 },
+      editor: { count: 0, totalTime: 0 }
     }
   };
 
   return newUser;
 };
 
-// Only call this when they actually click "Start"
+// Only call this when they actually click "Start" - creates DB entry
 export const startSessionInDb = async (userState: UserState) => {
-    try {
-        const userRef = doc(db, COLLECTION_NAME, userState.uid);
-        await setDoc(userRef, {
-            ...userState,
-            startedAt: serverTimestamp(),
-            status: 'in_progress'
-        });
-        console.log("Session started in DB:", userState.uid);
-    } catch (e) {
-        console.error("Error starting session:", e);
-    }
+  try {
+    const userRef = doc(db, COLLECTION_NAME, userState.uid);
+    await setDoc(userRef, {
+      ...userState,
+      startedAt: serverTimestamp(),
+      status: 'in_progress',
+      createdAt: serverTimestamp()
+    });
+    console.log("Session started in DB:", userState.uid);
+
+    // Log initial event
+    await logExperimentEvent(userState.uid, 'Session_Started', {
+      condition: userState.conditionGroup,
+      familiarity: userState.aiFamiliarity,
+      articleId: userState.articleId
+    });
+  } catch (e) {
+    console.error("Error starting session:", e);
+  }
 };
 
 export const updateParticipantPhase = async (uid: string, data: Partial<UserState>) => {
   try {
     const userRef = doc(db, COLLECTION_NAME, uid);
-    await updateDoc(userRef, {
-        ...data,
-        lastUpdated: serverTimestamp()
-    });
+    const updateData: any = {
+      ...data,
+      lastUpdated: serverTimestamp()
+    };
+
+    // Mark as completed when phase is COMPLETE
+    if (data.phase === 'COMPLETE') {
+      updateData.status = 'completed';
+      updateData.completedAt = serverTimestamp();
+    }
+
+    await updateDoc(userRef, updateData);
+
+    // Log phase change event
+    if (data.phase) {
+      await logExperimentEvent(uid, 'Phase_Changed', {
+        newPhase: data.phase,
+        timestamp: Date.now()
+      });
+    }
   } catch (e) {
     console.error("Error updating participant:", e);
   }
 };
 
 export const logExperimentEvent = async (uid: string, eventName: string, data: Record<string, any>) => {
-    try {
-        const eventsRef = collection(db, COLLECTION_NAME, uid, EVENTS_COLLECTION);
-        await addDoc(eventsRef, {
-            event: eventName,
-            ...data,
-            timestamp: serverTimestamp(),
-            clientTime: Date.now()
-        });
-    } catch (e) {
-        console.error("Error logging event:", e);
-    }
+  try {
+    const eventsRef = collection(db, COLLECTION_NAME, uid, EVENTS_COLLECTION);
+    await addDoc(eventsRef, {
+      event: eventName,
+      ...data,
+      timestamp: serverTimestamp(),
+      clientTime: Date.now()
+    });
+  } catch (e) {
+    console.error("Error logging event:", e);
+  }
+};
+
+export const updateAIUsageStatus = async (uid: string, status: 'clicked' | 'hesitated' | 'untouched') => {
+  try {
+    const userRef = doc(db, COLLECTION_NAME, uid);
+    await updateDoc(userRef, {
+      aiUsageStatus: status,
+      lastAIStatusUpdate: serverTimestamp()
+    });
+  } catch (e) {
+    console.error("Error updating AI usage status:", e);
+  }
+};
+
+export const logAIGeneration = async (uid: string, generationData: any) => {
+  try {
+    // 1. Log as a standard event
+    await logExperimentEvent(uid, 'AI_Generation_Detailed', generationData);
+
+    // 2. Add to user's generations array for easy access
+    const userRef = doc(db, COLLECTION_NAME, uid);
+    // We can't use arrayUnion with serverTimestamp inside object easily without cloud functions
+    // So we'll fetch, append, and update. Or just rely on the events subcollection.
+    // Let's rely on the events subcollection for the heavy data, but maybe keep a count in the main doc.
+    // But user requested "log how many times they regenerated".
+    // We can increment a counter.
+
+    // Actually, let's try to add to a subcollection "generations" specifically if we want structure, 
+    // but the user requirement "i also need the returned response as part of it" implies storing the text.
+    // Storing large text arrays in main doc might hit limits.
+    // Let's store it in a separate subcollection 'generations' AND the events collection.
+
+    const genRef = collection(db, COLLECTION_NAME, uid, 'generations');
+    await addDoc(genRef, {
+      ...generationData,
+      createdAt: serverTimestamp()
+    });
+
+  } catch (e) {
+    console.error("Error logging AI generation:", e);
+  }
 };
 
 export const fetchAllResults = async () => {
-    const snapshot = await getDocs(collection(db, COLLECTION_NAME));
-    return snapshot.docs.map(d => d.data());
+  const snapshot = await getDocs(collection(db, COLLECTION_NAME));
+  // Filter to only show completed sessions
+  return snapshot.docs
+    .map(d => d.data())
+    .filter((data: any) => data.status === 'completed' || data.phase === 'COMPLETE');
 };
